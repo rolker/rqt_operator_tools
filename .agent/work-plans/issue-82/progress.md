@@ -136,3 +136,20 @@ Imagery path checked: port/starboard/depth combos, subscriptions, args[0]/args[1
 **Decision**: publish
 
 The ci.yml hunk of the dependency commit is removed (history rewritten; the commit is now 1b0db76). The CI step that clones unh_marine_radar stays; unused and harmless.
+
+## Integrated Review
+**Status**: complete
+**When**: 2026-12-04 11:36 -05:00
+**By**: Claude Code Agent (claude-haiku-5-5)
+**Reviews-read**: none
+
+**PR**: #119 at `d3b8ef3`
+**Sources**: 2 (Local Review (Pre-Push) @ `41776d9`, round 2 approved; CI rollup)
+**Cross-source confirmations**: 0
+**CI**: all-pass
+
+### Findings
+No open findings. The round 1 must-fix (stale ControlPanel doc reference in `marine_control_widgets/include/marine_control_widgets/control_set_widget.hpp`) is fixed in 5d359c7 and verified: no ControlPanel reference remains under `marine_control_widgets/`. The Pre-Push entry at `fe3290b` is stale (not an ancestor of head after the history rewrite) and its finding is closed by this triage.
+
+### False positives
+- none
