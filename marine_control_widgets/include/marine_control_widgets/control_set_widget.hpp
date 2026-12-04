@@ -49,8 +49,7 @@ namespace marine_control_widgets
 
 /// Generic, ROS-free panel that renders any marine_control_interfaces/ControlSet.
 ///
-/// Generalizes rqt_sonar_waterfall::ControlPanel (which rendered the radar
-/// RadarControlSet) to the marine_control contract: one input widget per
+/// Follows the marine_control contract: one input widget per
 /// ControlItem type — FLOAT/INT -> spin box (min/max/step/units suffix),
 /// BOOL -> check box, STRING -> line edit, ENUM -> combo box; a read_only item
 /// (or an unknown type) shows a value label with no input. A widget is created
