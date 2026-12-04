@@ -20,3 +20,15 @@
 **Issue accuracy notes**: body says "~L517 on_control_set"; it is now ~L631. The body says "standalone rqt_marine_control dock", which is correct. Coordination: driver side (marine_tools#64, PR 105) already merged, so this removal is no longer "land close together" but a catch-up; the waterfall's control combo currently finds nothing.
 
 **Open points for the plan**: (1) whether to keep a one-line README pointer to `rqt_marine_control` for sidescan settings (suggest yes); (2) old saved perspectives containing `control_topic` / old CLI 3rd argument: ignore silently vs reject (suggest ignore; argument removal could break launch scripts, so grep the workspace for callers); (3) verify imagery path unaffected via existing tests plus build.
+
+## Plan Authored
+**Status**: complete
+**When**: 2026-12-04 11:08 -05:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+
+**Plan**: `.agent/work-plans/issue-82/plan.md`
+**Branch**: feature/issue-82
+**Phases**: 1 (four atomic commits: panel + wiring; topic filter + tests; CLI/README; deps + CI)
+
+### Open questions
+- [ ] None blocking. Live sidescan check via Marine Control is an on-boat item.
