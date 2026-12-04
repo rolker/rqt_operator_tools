@@ -118,3 +118,11 @@ Imagery path checked: port/starboard/depth combos, subscriptions, args[0]/args[1
 - Reworded paragraph: pass. Reads cleanly as "Follows the marine_control contract: one input widget per ControlItem type ..." and no longer names rqt_sonar_waterfall::ControlPanel. Round 1 must-fix resolved.
 - Stale-name grep (ControlPanel|RadarControl|marine_radar over *.hpp/*.cpp/*.txt/*.xml/*.md/*.yml, excluding .agent/ and .git/): pass, no matches.
 - Working tree clean, HEAD 52d545a: pass.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 11:16 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (round 2 approved; branch up to date with origin/jazzy)
+**After**: publish
+**Decision**: publish
