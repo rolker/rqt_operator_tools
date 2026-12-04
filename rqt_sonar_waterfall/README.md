@@ -2,14 +2,13 @@
 
 An [rqt](https://wiki.ros.org/rqt) plugin that renders a scrolling **backscatter
 waterfall** from `marine_acoustic_msgs/RawSonarImage`, with client-side image
-processing and an optional sonar-control panel.
+processing.
 
 > **Status:** sidescan support implemented on issue
 > [#39](https://github.com/rolker/rqt_operator_tools/issues/39): live
 > port/starboard `RawSonarImage` subscriptions, the scrolling waterfall, the
 > view controls (color map, gain, contrast, history, manual/auto range,
-> freeze), and the dynamic `marine_radar_control_msgs` control panel are all in
-> place. Multibeam-backscatter row extraction is deferred to
+> freeze) are all in place. Multibeam-backscatter row extraction is deferred to
 > [#40](https://github.com/rolker/rqt_operator_tools/issues/40).
 
 ## Design
@@ -28,15 +27,9 @@ same `RawSonarImage` contract:
 - **Subscribes** (`marine_acoustic_msgs/RawSonarImage`): a port and a starboard
   topic, selected in the toolbar (e.g. `edgetech_sonar`'s
   `sonar_image_{port,starboard}_{low,high}`).
-- **Optional sonar controls** (`marine_radar_control_msgs`): when a control
-  **state** topic (`RadarControlSet`) is selected, the panel builds the
-  advertised controls dynamically and publishes `RadarControlValue` on the
-  derived `change_state` topic — the same scheme as `rqt_marine_radar`. Sources
-  that advertise no control set (e.g. `edgetech_sonar`) simply have no panel.
 
-`garmin_sidescan` is expected to publish `RawSonarImage` and advertise its
-controls via `marine_radar_control_msgs`; it will not display here until its
-`RawSonarImage` output lands.
+Sidescan settings (transmit, range) are set from the Robot Tools → Marine
+Control plugin (`rqt_marine_control`), not from this viewer.
 
 ## Usage
 
