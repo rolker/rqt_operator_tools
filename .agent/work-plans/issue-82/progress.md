@@ -61,3 +61,21 @@
 **Decision**: proceed
 
 Fold the two review notes in: drop the args[2] parse in commit 1 with the combo; remove the QScrollArea include if nothing else uses it.
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 11:12 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Branch**: feature/issue-82
+
+**Commits** (each built with `MAKEFLAGS=-j4 ./build.sh --parallel-workers 2 --packages-up-to rqt_sonar_waterfall`)
+- 485ddd5 refactor: remove the inline sonar-control panel (ControlPanel + test, Controls combo, sub/pub, args[2] parse, control_topic save/restore, QScrollArea include). Build: OK.
+- a1f7de5 refactor: drop kRadarControlSetType, radar_control_set_topics(), derive_change_topic() and their test cases. Build: OK.
+- ae30923 docs: launcher drops the control_topic argument; README drops the panel paragraphs and points to Robot Tools / Marine Control (rqt_marine_control). Build: OK.
+- 195475a build: drop marine_radar_control_msgs from package.xml, CMakeLists (find_package, target, export) and the CI unh_marine_radar clone step. Build: OK.
+
+**Results**
+- Tests: `./test.sh --parallel-workers 2 --packages-select rqt_sonar_waterfall`: 19/19 ctest entries passed (11 gtest + 8 linters); colcon summary 250 tests, 0 errors, 0 failures, 32 skipped.
+- Grep for `marine_radar|RadarControl|control_panel|ControlPanel` over `rqt_sonar_waterfall/` and `.github/`: clean.
+- Pre-commit: not configured in this repo. No GUI opened.
+- Left as is: a comment in `marine_control_widgets/control_set_widget.hpp` (L52-53) still says it generalizes `rqt_sonar_waterfall::ControlPanel`; that class is now gone (history note, outside the package).
