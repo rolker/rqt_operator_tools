@@ -79,3 +79,22 @@ Fold the two review notes in: drop the args[2] parse in commit 1 with the combo;
 - Grep for `marine_radar|RadarControl|control_panel|ControlPanel` over `rqt_sonar_waterfall/` and `.github/`: clean.
 - Pre-commit: not configured in this repo. No GUI opened.
 - Left as is: a comment in `marine_control_widgets/control_set_widget.hpp` (L52-53) still says it generalizes `rqt_sonar_waterfall::ControlPanel`; that class is now gone (history note, outside the package).
+
+## Local Review (Pre-Push)
+**Status**: complete
+**When**: 2026-12-04 11:14 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Verdict**: changes-requested
+
+**Branch**: feature/issue-82 at `fe3290b`
+**Base**: origin/jazzy
+**Depth**: Standard (reason: .github/workflows/ci.yml touched; 15 files, +153 -733, mostly deletions)
+**Must-fix**: 1 | **Suggestions**: 0
+**Round**: 1 | **Ship**: continue — round 1: 1 must-fix; first round always re-reviews after fixes
+
+Specialists: static (yamllint ci.yml, xmllint package.xml, cppcheck plugin + topic_filter: clean); governance and plan drift (all four planned commits match the plan, owner decisions honoured: control_topic ignored silently, 3rd CLI arg dropped, CI clone step dropped); Claude adversarial (no findings); Codex (2 README suggestions, dropped: the 3rd CLI arg removal and the driver-side ControlSet move are recorded owner decisions with no remaining in-workspace callers). Gemini skipped per handoff.
+
+Imagery path checked: port/starboard/depth combos, subscriptions, args[0]/args[1], save/restore of image/depth topics and vbox order are unchanged; an old perspective's control_topic key is never read, so it loads cleanly. CI still clones marine_colormap, marine_control, udp_bridge_interfaces and marine_interfaces/marine_contacts unchanged; nothing else in the repo used marine_radar_control_msgs.
+
+### Findings
+- [ ] (must-fix) Doc comment still says it generalizes `rqt_sonar_waterfall::ControlPanel`, a class this branch deletes; reword to describe the removed panel as history (or drop the reference) — `marine_control_widgets/include/marine_control_widgets/control_set_widget.hpp:52`
