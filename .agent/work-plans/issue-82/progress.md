@@ -126,3 +126,13 @@ Imagery path checked: port/starboard/depth combos, subscriptions, args[0]/args[1
 **Decided-by**: host (round 2 approved; branch up to date with origin/jazzy)
 **After**: publish
 **Decision**: publish
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 11:18 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: owner ("Drop the CI edits": the gh token has no workflow scope, so GitHub refused the push)
+**After**: publish
+**Decision**: publish
+
+The ci.yml hunk of the dependency commit is removed (history rewritten; the commit is now 1b0db76). The CI step that clones unh_marine_radar stays; unused and harmless.
