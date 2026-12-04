@@ -56,32 +56,10 @@ std::vector<std::string> raw_sonar_image_topics(
   return topics_of_type(topics, kRawSonarImageType);
 }
 
-std::vector<std::string> radar_control_set_topics(
-  const std::map<std::string, std::vector<std::string>> & topics)
-{
-  return topics_of_type(topics, kRadarControlSetType);
-}
-
 std::vector<std::string> range_topics(
   const std::map<std::string, std::vector<std::string>> & topics)
 {
   return topics_of_type(topics, kRangeType);
-}
-
-std::string derive_change_topic(const std::string & state_topic)
-{
-  if (state_topic.empty()) {
-    return std::string();
-  }
-  // Only rewrite a final "/state" path segment, not any trailing "state"
-  // substring (e.g. ".../estate" must not become ".../echange_state").
-  const std::string segment = "/state";
-  if (state_topic.size() >= segment.size() &&
-    state_topic.compare(state_topic.size() - segment.size(), segment.size(), segment) == 0)
-  {
-    return state_topic.substr(0, state_topic.size() - segment.size()) + "/change_state";
-  }
-  return state_topic + "/change_state";
 }
 
 }  // namespace rqt_sonar_waterfall
