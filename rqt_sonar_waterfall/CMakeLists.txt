@@ -15,7 +15,6 @@ find_package(rqt_gui_cpp REQUIRED)
 find_package(qt_gui_cpp REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(marine_acoustic_msgs REQUIRED)
-find_package(marine_radar_control_msgs REQUIRED)
 find_package(marine_colormap REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(ament_index_cpp REQUIRED)
@@ -90,7 +89,6 @@ ament_target_dependencies(${PROJECT_NAME}
   qt_gui_cpp
   pluginlib
   marine_acoustic_msgs
-  marine_radar_control_msgs
   marine_colormap
   sensor_msgs
   ament_index_cpp
@@ -244,7 +242,7 @@ ament_export_targets(export_${PROJECT_NAME})
 # "target marine_colormap::marine_colormap not found".
 ament_export_dependencies(
   rclcpp rqt_gui_cpp qt_gui_cpp pluginlib marine_acoustic_msgs
-  marine_radar_control_msgs ament_index_cpp marine_colormap sensor_msgs Qt5
+  ament_index_cpp marine_colormap sensor_msgs Qt5
   # Public headers expose these (WaterfallRow's Transform, the plugin's Contact +
   # TF members, contact_georef.hpp's MapPoint), so downstream consumers need them.
   geometry_msgs marine_interfaces tf2_ros marine_contacts
