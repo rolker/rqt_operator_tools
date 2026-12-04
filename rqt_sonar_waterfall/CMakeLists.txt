@@ -15,7 +15,6 @@ find_package(rqt_gui_cpp REQUIRED)
 find_package(qt_gui_cpp REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(marine_acoustic_msgs REQUIRED)
-find_package(marine_radar_control_msgs REQUIRED)
 find_package(marine_colormap REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(ament_index_cpp REQUIRED)
@@ -55,7 +54,6 @@ set(${PROJECT_NAME}_HEADERS
   include/${PROJECT_NAME}/gpu_color_map.hpp
   include/${PROJECT_NAME}/ping_pairer.hpp
   include/${PROJECT_NAME}/topic_filter.hpp
-  include/${PROJECT_NAME}/control_panel.hpp
   include/${PROJECT_NAME}/history_spinbox.hpp
 )
 
@@ -70,7 +68,6 @@ set(${PROJECT_NAME}_SOURCES
   src/gpu_color_map.cpp
   src/ping_pairer.cpp
   src/topic_filter.cpp
-  src/control_panel.cpp
 )
 
 add_library(${PROJECT_NAME} SHARED
@@ -92,7 +89,6 @@ ament_target_dependencies(${PROJECT_NAME}
   qt_gui_cpp
   pluginlib
   marine_acoustic_msgs
-  marine_radar_control_msgs
   marine_colormap
   sensor_msgs
   ament_index_cpp
@@ -221,16 +217,6 @@ if(BUILD_TESTING)
   )
   target_include_directories(test_topic_filter PRIVATE include)
 
-  ament_add_gtest(test_control_panel
-    test/test_control_panel.cpp
-  )
-  target_include_directories(test_control_panel PRIVATE include)
-  ament_target_dependencies(test_control_panel marine_radar_control_msgs)
-  # Link the main library so the panel's MOC metaobjects are available.
-  target_link_libraries(test_control_panel ${PROJECT_NAME} Qt5::Widgets)
-  set_tests_properties(test_control_panel PROPERTIES
-    ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-
   # Offscreen-GL CPU/GPU colormap parity test. Self-skips when no GL context can
   # be created, so it never fails on a headless runner without software GL.
   ament_add_gtest(test_gpu_color_map
@@ -256,7 +242,7 @@ ament_export_targets(export_${PROJECT_NAME})
 # "target marine_colormap::marine_colormap not found".
 ament_export_dependencies(
   rclcpp rqt_gui_cpp qt_gui_cpp pluginlib marine_acoustic_msgs
-  marine_radar_control_msgs ament_index_cpp marine_colormap sensor_msgs Qt5
+  ament_index_cpp marine_colormap sensor_msgs Qt5
   # Public headers expose these (WaterfallRow's Transform, the plugin's Contact +
   # TF members, contact_georef.hpp's MapPoint), so downstream consumers need them.
   geometry_msgs marine_interfaces tf2_ros marine_contacts

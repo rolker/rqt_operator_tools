@@ -36,7 +36,6 @@
 #include <QLineEdit>
 #include <QMetaObject>
 #include <QPushButton>
-#include <QScrollArea>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QString>
@@ -61,7 +60,6 @@
 
 #include "rqt_sonar_waterfall/color_map.hpp"
 #include "rqt_sonar_waterfall/contact_georef.hpp"
-#include "rqt_sonar_waterfall/control_panel.hpp"
 #include "rqt_sonar_waterfall/history_spinbox.hpp"
 #include "rqt_sonar_waterfall/topic_filter.hpp"
 #include "rqt_sonar_waterfall/waterfall_model.hpp"
@@ -133,7 +131,6 @@ void SonarWaterfallPlugin::initPlugin(qt_gui_cpp::PluginContext & context)
   hbox->setContentsMargins(4, 2, 4, 2);
   port_combo_ = new QComboBox(toolbar);
   starboard_combo_ = new QComboBox(toolbar);
-  control_combo_ = new QComboBox(toolbar);
   depth_combo_ = new QComboBox(toolbar);
   auto * refresh_button = new QPushButton(tr("Refresh"), toolbar);
   hbox->addWidget(new QLabel(tr("Port:"), toolbar));
@@ -142,8 +139,6 @@ void SonarWaterfallPlugin::initPlugin(qt_gui_cpp::PluginContext & context)
   hbox->addWidget(starboard_combo_, 1);
   hbox->addWidget(new QLabel(tr("Depth:"), toolbar));
   hbox->addWidget(depth_combo_, 1);
-  hbox->addWidget(new QLabel(tr("Controls:"), toolbar));
-  hbox->addWidget(control_combo_, 1);
   frame_edit_ = new QLineEdit(QString::fromStdString(world_frame_), toolbar);
   frame_edit_->setToolTip(
     tr("World TF frame the marked-target pose resolves against (REP-105 ECEF "
@@ -163,21 +158,8 @@ void SonarWaterfallPlugin::initPlugin(qt_gui_cpp::PluginContext & context)
   hbox->addWidget(contact_topic_edit_);
   hbox->addWidget(refresh_button);
 
-  // Sonar-control panel: hidden until a RadarControlSet topic is selected.
-  control_panel_ = new ControlPanel();
-  auto * control_scroll = new QScrollArea(container);
-  control_scroll->setWidget(control_panel_);
-  control_scroll->setWidgetResizable(true);
-  control_scroll->setMaximumHeight(160);
-  control_scroll->setVisible(false);
-  control_section_ = control_scroll;
-  connect(
-    control_panel_, &ControlPanel::controlChanged, this,
-    [this](const QString & key, const QString & value) {publish_control(key, value);});
-
   vbox->addWidget(toolbar);
   vbox->addWidget(build_controls_bar(container));
-  vbox->addWidget(control_section_);
   vbox->addWidget(widget_, 1);
 
   connect(
@@ -186,9 +168,6 @@ void SonarWaterfallPlugin::initPlugin(qt_gui_cpp::PluginContext & context)
   connect(
     starboard_combo_, &QComboBox::currentTextChanged, this,
     [this](const QString & topic) {on_starboard_topic_changed(topic);});
-  connect(
-    control_combo_, &QComboBox::currentTextChanged, this,
-    [this](const QString & topic) {on_control_topic_changed(topic);});
   connect(
     depth_combo_, &QComboBox::currentTextChanged, this,
     [this](const QString & topic) {on_depth_topic_changed(topic);});
@@ -231,9 +210,6 @@ void SonarWaterfallPlugin::initPlugin(qt_gui_cpp::PluginContext & context)
   }
   if (args.size() >= 2 && !args[1].isEmpty()) {
     select_topic(starboard_combo_, args[1]);
-  }
-  if (args.size() >= 3 && !args[2].isEmpty()) {
-    select_topic(control_combo_, args[2]);
   }
 
   if (context.serialNumber() > 1) {
@@ -442,8 +418,6 @@ void SonarWaterfallPlugin::shutdownPlugin()
   }
   port_sub_.reset();
   starboard_sub_.reset();
-  control_sub_.reset();
-  control_pub_.reset();
   depth_sub_.reset();
   contact_pub_.reset();
   tf_listener_.reset();
@@ -459,9 +433,6 @@ void SonarWaterfallPlugin::saveSettings(
   }
   if (starboard_combo_) {
     instance_settings.setValue("starboard_topic", starboard_combo_->currentText());
-  }
-  if (control_combo_) {
-    instance_settings.setValue("control_topic", control_combo_->currentText());
   }
   if (depth_combo_) {
     instance_settings.setValue("depth_topic", depth_combo_->currentText());
@@ -500,9 +471,6 @@ void SonarWaterfallPlugin::restoreSettings(
   }
   if (starboard_combo_ && instance_settings.contains("starboard_topic")) {
     select_topic(starboard_combo_, instance_settings.value("starboard_topic").toString());
-  }
-  if (control_combo_ && instance_settings.contains("control_topic")) {
-    select_topic(control_combo_, instance_settings.value("control_topic").toString());
   }
   if (depth_combo_ && instance_settings.contains("depth_topic")) {
     select_topic(depth_combo_, instance_settings.value("depth_topic").toString());
@@ -554,9 +522,6 @@ void SonarWaterfallPlugin::refresh_topics()
   const auto image_names = raw_sonar_image_topics(graph);
   repopulate(port_combo_, image_names);
   repopulate(starboard_combo_, image_names);
-  if (control_combo_) {
-    repopulate(control_combo_, radar_control_set_topics(graph));
-  }
   if (depth_combo_) {
     repopulate(depth_combo_, range_topics(graph));
   }
@@ -574,32 +539,6 @@ void SonarWaterfallPlugin::on_starboard_topic_changed(const QString & topic)
   const std::string name = (topic == kNoneLabel) ? std::string() : topic.toStdString();
   subscribe(starboard_sub_, name, /*is_port=*/false);
   update_active_sides();
-}
-
-void SonarWaterfallPlugin::on_control_topic_changed(const QString & topic)
-{
-  control_sub_.reset();
-  control_pub_.reset();
-  if (control_panel_) {
-    control_panel_->clear();
-  }
-
-  const std::string name = (topic == kNoneLabel) ? std::string() : topic.toStdString();
-  const bool active = !name.empty() && node_;
-  if (control_section_) {
-    control_section_->setVisible(active);
-  }
-  if (!active) {
-    return;
-  }
-
-  using marine_radar_control_msgs::msg::RadarControlSet;
-  using marine_radar_control_msgs::msg::RadarControlValue;
-  control_sub_ = node_->create_subscription<RadarControlSet>(
-    name, rclcpp::QoS(10),
-    [this](RadarControlSet::ConstSharedPtr msg) {on_control_set(msg);});
-  control_pub_ = node_->create_publisher<RadarControlValue>(
-    derive_change_topic(name), rclcpp::QoS(10));
 }
 
 void SonarWaterfallPlugin::on_depth_topic_changed(const QString & topic)
@@ -625,36 +564,6 @@ void SonarWaterfallPlugin::on_depth_msg(sensor_msgs::msg::Range::ConstSharedPtr 
   if (std::isfinite(r) && r > 0.0) {
     latest_altitude_.store(r);
   }
-}
-
-void SonarWaterfallPlugin::on_control_set(
-  marine_radar_control_msgs::msg::RadarControlSet::ConstSharedPtr msg)
-{
-  if (!control_panel_) {
-    return;
-  }
-  // Build the control widgets on the GUI thread.
-  QPointer<ControlPanel> panel = control_panel_;
-  marine_radar_control_msgs::msg::RadarControlSet set = *msg;
-  QMetaObject::invokeMethod(
-    panel.data(),
-    [panel, set]() {
-      if (panel) {
-        panel->apply(set);
-      }
-    },
-    Qt::QueuedConnection);
-}
-
-void SonarWaterfallPlugin::publish_control(const QString & key, const QString & value)
-{
-  if (!control_pub_) {
-    return;
-  }
-  marine_radar_control_msgs::msg::RadarControlValue command;
-  command.key = key.toStdString();
-  command.value = value.toStdString();
-  control_pub_->publish(command);
 }
 
 void SonarWaterfallPlugin::subscribe(
