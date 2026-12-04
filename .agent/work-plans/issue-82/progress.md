@@ -32,3 +32,22 @@
 
 ### Open questions
 - [ ] None blocking. Live sidescan check via Marine Control is an on-boat item.
+
+## Plan Review
+**Status**: complete
+**When**: 2026-12-04 11:08 -05:00
+**By**: Claude Code Agent (claude-sonnet-5-5)
+
+**Verdict**: Approve; the plan matches the code and needs no change.
+**Must-fix**: none.
+
+**Checks against the code**
+- Every RadarControlSet / marine_radar_control_msgs use is covered: control_panel.{hpp,cpp}, test_control_panel.cpp, plugin hpp/cpp (includes, subscription, publisher, on_control_set, publish_control), topic_filter.hpp, test_topic_filter.cpp, scripts/rqt_sonar_waterfall, README, package.xml, CMakeLists (L18, 95, 228, 259) and ci.yml L49-61. No other package in the repo uses them.
+- Commit order builds: commit 1 removes the plugin's callers of radar_control_set_topics and derive_change_topic while the filter functions and their tests still exist, so it compiles; commit 2 then removes the now-unused functions and tests; commit 3 touches only the script, README and args[2]; commit 4 drops the msgs dependency after nothing includes it. (Keep the args[2] parse in the plugin out of commit 1 only if control_combo_ is gone there; simplest is to drop args[2] in commit 1 with the combo.)
+- Imagery path untouched: port/starboard combos, range_topics and raw_sonar_image_topics stay; the only shared edits are the vbox layout lines and the control_combo_ toolbar entry.
+- CI step removal is right: only marine_radar_control_msgs comes from that unh_marine_radar clone; the marine_colormap clone step is separate and stays.
+- No workspace launcher or script passes a 3rd CLI argument.
+
+**Minor notes (not blocking)**
+- derive_change_topic stays in rqt_marine_control; its removal here is not duplicate loss.
+- Drop the unused QScrollArea include if nothing else uses it.
