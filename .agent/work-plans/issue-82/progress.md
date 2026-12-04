@@ -98,3 +98,11 @@ Imagery path checked: port/starboard/depth combos, subscriptions, args[0]/args[1
 
 ### Findings
 - [ ] (must-fix) Doc comment still says it generalizes `rqt_sonar_waterfall::ControlPanel`, a class this branch deletes; reword to describe the removed panel as history (or drop the reference) — `marine_control_widgets/include/marine_control_widgets/control_set_widget.hpp:52`
+
+## Implementation
+**Status**: complete
+**When**: 2026-12-04 11:15 -05:00
+**By**: Claude Code Agent (claude-haiku-5-5)
+**Branch**: feature/issue-82
+
+- [x] Must-fix from Local Review 2ef3fa4: control_set_widget.hpp doc comment no longer names rqt_sonar_waterfall::ControlPanel (41776d9).
