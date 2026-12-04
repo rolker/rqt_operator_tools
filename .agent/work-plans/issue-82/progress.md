@@ -51,3 +51,13 @@
 **Minor notes (not blocking)**
 - derive_change_topic stays in rqt_marine_control; its removal here is not duplicate loss.
 - Drop the unused QScrollArea include if nothing else uses it.
+
+## Checkpoint
+**Status**: complete
+**When**: 2026-12-04 11:09 -05:00
+**By**: Claude Code Agent (claude-opus-5-5)
+**Decided-by**: host (plan review: approve, no must-fix)
+**After**: plan
+**Decision**: proceed
+
+Fold the two review notes in: drop the args[2] parse in commit 1 with the combo; remove the QScrollArea include if nothing else uses it.
